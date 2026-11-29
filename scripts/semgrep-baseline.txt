@@ -4,8 +4,11 @@
 #     as the protocol sends them; path.Join keeps them so, the Root confines them.
 #   use-of-unsafe-block: the direct I/O buffer's alignment check (its #nosec
 #     G103 names why).
+#   incorrect-default-permission: bench/many's bench tree, a directory of
+#     test data its user walks (0700, the user's own).
 # Regenerate only after triaging every new finding:
 #   scripts/check-semgrep.sh --update
+incorrect-default-permission bench/many/main.go a2837da2b6abda30  # must(os.MkdirAll(d, 0o700))
 use-filepath-join xfer/lock.go d30e940537229d2e  # name := path.Join(stage, lockName)
 use-filepath-join xfer/receive.go 80cc8f4df5c0d69c  # err := rename(r.root, path.Join(r.stage, top), top)
 use-filepath-join xfer/receive.go af57eb9bdb6b8042  # b, err := r.root.ReadFile(path.Join(stage, intentName))
