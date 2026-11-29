@@ -33,7 +33,7 @@ func main() {
 		for i := range *n {
 			d := filepath.Join(*dir, "many", fmt.Sprintf("d%05d", i / *per))
 			if i%*per == 0 {
-				must(os.MkdirAll(d, 0o750))
+				must(os.MkdirAll(d, 0o700))
 			}
 			b0 := byte(i)
 			if len(b) > 0 {
