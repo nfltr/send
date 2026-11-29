@@ -35,6 +35,9 @@ func TestOfferLargerThanAFrameLands(t *testing.T) {
 	if testing.Short() {
 		t.Skip("50,000 files")
 	}
+	if traceOn {
+		t.Skip("a trace per file (an open file and a TLC run each): TestManyFrames is the traced case")
+	}
 	base := manyFiles(t, 50_000, 220)
 	s, err := NewSource([]string{filepath.Join(base, "many")})
 	must(t, err)
