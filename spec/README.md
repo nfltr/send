@@ -300,7 +300,7 @@ takes that `Open`'s value as the offer's.
 | `Finish` (a file this receive verified and wrote whole trusted, Stripe.tla `Trusted`; any other verified on disk, kept on mismatch) | `xfer/receive.go` `wroteChunk`, `trusted`, `verify`, `commit`; `xfer/stripe.go` `final`; `xfer/verified` `Verify` |
 | `Cut`, `Crash` | `xfer/receive.go` `Receive` (a cut leaves the stage); `cmd/nfltr-send` `receiveCmd` (the next session); `Crash` to an empty part is also the stage's removal: an abandoned one's (`sweep`, `StageLife`) |
 | `Rot` | the disk; `xfer/receive.go` `verify` (in a session), `parts` (between sessions) |
-| `Change` | the sender's disk; `xfer/send.go` `unchanged`; the stage is named by the manifest's digest (`newReceiver`) |
+| `Change` | the sender's disk; `xfer/send.go` `unchanged`; the stage is named by the manifest's digest, its frames' (`newReceiver`, `xfer/manifest.go` `manifest`; docs/manifest.md) |
 | `Commit.tla` `Open` (the stage's lock, busy; with the intent, the recovery) | `xfer/receive.go` `newReceiver`, `lockStage`, `Receive`; `xfer/lock_*.go` |
 | `Commit.tla` `Begin` (the taken check, the intent with the manifest) | `xfer/receive.go` `commit`, `taken`, `writeIntent`; `xfer/sync_*.go` (the files synced before it) |
 | `Commit.tla` `Rename`, `Stop`, `Finish` | `xfer/receive.go` `commit` (one pass in manifest order: a moved entry compared with the manifest, `placed`; a staged one renamed, `move`; the sync, the stage removed), `xfer/rename_*.go` `renameNoReplace`; `Receive`, `end` and `Answer.keep` (the stage kept) |

@@ -42,9 +42,12 @@ import (
 // want naming none: MinVersion). Version 5 (a hard cut: a 4 end is
 // refused at both ends with an answer naming the versions) is the
 // striped receive: up to K sessions of one transfer at once, each want
-// naming the session's set (spec/Stripe.tla), and Answer.Part.
+// naming the session's set (spec/Stripe.tla), and Answer.Part. Version 6
+// adds no limit on the entries (docs/manifest.md): a manifest or a want
+// larger than one control frame goes in as many as it takes; one that
+// fits one frame is version 5's, so 5 and 6 ends work together.
 const (
-	Version    = 5
+	Version    = 6
 	MinVersion = 5
 )
 
@@ -58,6 +61,8 @@ const (
 	frameEnd      = 'E'
 	frameDone     = 'Z'
 	frameAnswer   = 'A'
+	frameGo       = 'G' // receiver: send the manifest's further frames (version 6)
+	frameEntries  = 'N' // sender: one more frame of the manifest's entries (version 6)
 )
 
 // Bounds: a data or tree frame's payload (a data frame is one verified
@@ -67,6 +72,10 @@ const (
 	maxControl = 16 << 20
 	maxSize    = 1 << 50 // a file's
 )
+
+// frameBudget is what a sender puts in one manifest frame and a receiver
+// in one want frame before it starts the next (a test makes it smaller).
+var frameBudget = maxControl
 
 // Entry is one manifest entry: a directory or a regular file, path
 // slash-separated and relative.
@@ -95,6 +104,8 @@ type Part struct {
 type want struct {
 	Version int    `json:"version,omitempty"` // the version both speak; 0: MinVersion
 	Parts   []Part `json:"parts"`
+	// More: another want frame follows with more parts (version 6).
+	More bool `json:"more,omitempty"`
 	// Held is the file bytes the receiver's stage held verified at the
 	// receive's start, for the sender's progress only (a resume's are
 	// done); an older receiver sends none.
@@ -220,6 +231,9 @@ func (c *conn) read(buf []byte) (byte, []byte, error) {
 	limit := uint32(maxControl)
 	if h[0] == frameData || h[0] == frameTree {
 		limit = maxData
+	}
+	if n > limit && h[0] == frameManifest {
+		return 0, nil, fmt.Errorf("%w: a manifest of %d bytes in one frame, more than %d: the sender is older than protocol version 6; update it", ErrProtocol, n, limit)
 	}
 	if n > limit {
 		return 0, nil, fmt.Errorf("%w: frame %q of %d bytes", ErrProtocol, h[0], n)

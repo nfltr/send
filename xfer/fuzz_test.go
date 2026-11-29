@@ -40,8 +40,17 @@ func FuzzReceive(f *testing.F) {
 	whole = append(whole, frame(frameData, []byte("hi"))...)
 	whole = append(whole, frame(frameEnd, []byte(`{"i":0}`))...)
 	whole = append(whole, frame(frameDone, nil)...)
+	head := frame(frameManifest, []byte(`{"version":6,"entries":[{"path":"x","size":-1}],"more":true}`))
+	entry := func(e Entry, more bool) []byte {
+		b, _ := json.Marshal(entries{Entries: []Entry{e}, More: more})
+		return frame(frameEntries, b)
+	}
+	split := append(append(head, entry(Entry{Path: "a", Size: 2, Mode: 0o644, BLAKE3: hi}, false)...), whole[len(manifestFrame(Entry{Path: "a", Size: 2, Mode: 0o644, BLAKE3: hi})):]...)
 	for _, seed := range [][]byte{
 		whole,
+		split,
+		append(append(head, entry(Entry{Path: "d", Dir: true}, true)...), entry(Entry{Path: "d/../../x", Size: 1, BLAKE3: hi}, false)...),
+		append(head, entry(Entry{Path: "a", Size: 1, BLAKE3: hi}, true)...),
 		manifestFrame(Entry{Path: "../escape", Size: 1, BLAKE3: hi}),
 		manifestFrame(Entry{Path: "/etc/passwd", Size: 1, BLAKE3: hi}),
 		manifestFrame(Entry{Path: `a\..\..\b`, Size: 1, BLAKE3: hi}),

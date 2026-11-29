@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **No limit on the files of a transfer.** The manifest was one 16 MiB
+  frame, about 95,000 files at 30-character paths; a larger offer failed
+  at both ends. Protocol version 6 sends a larger manifest, and a larger
+  want, in as many frames as it takes (`docs/manifest.md`;
+  `TestOfferLargerThanAFrameLands`, `TestManyFrames`). An offer that fits
+  one frame is sent as version 5 sends it: 5 and 6 ends work together. A
+  version 5 receiver offered more refuses it before writing anything,
+  with an answer telling it to update (`TestOldEndsAreToldToUpdate`).
 - **The transfer engine is a Go package.** `github.com/nfltr/send/xfer`
   (and `xfer/verified`), until now `internal/xfer`, unchanged: the
   receiver-pulled, BLAKE3-verified, resumable and striped transfer over

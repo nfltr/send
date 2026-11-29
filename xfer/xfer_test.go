@@ -1159,7 +1159,7 @@ func TestVersionNegotiation(t *testing.T) {
 	}{
 		"want names the sender's": {`{"version":5}`, true},
 		"want names none":         {`{}`, true},
-		"want names a newer":      {`{"version":6}`, false},
+		"want names a newer":      {`{"version":7}`, false},
 		"want names an older":     {`{"version":4}`, false},
 	} {
 		t.Run(name, func(t *testing.T) {

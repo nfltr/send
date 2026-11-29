@@ -120,34 +120,19 @@ func (s *Source) Serve(rw io.ReadWriter) (a Answer, sent int64, err error) {
 // ServeWith is Serve reporting its progress to o.
 func (s *Source) ServeWith(rw io.ReadWriter, o Serving) (a Answer, sent int64, err error) {
 	c := newConn(rw)
-	if err := c.writeJSON(frameManifest, s.Manifest); err != nil {
+	more, err := s.writeManifest(c)
+	if err != nil {
 		return a, 0, err
 	}
 	if err := c.flush(); err != nil {
 		return a, 0, err
 	}
-	var w want
-	t, p, err := c.read(nil)
-	switch {
-	case err != nil:
-		return a, 0, noEOF(err)
-	case t == frameAnswer: // refused before anything was sent, or a committed receive telling again (Retell)
-		return a, 0, json.Unmarshal(p, &a)
-	case t != frameWant:
-		return a, 0, fmt.Errorf("%w: frame %q, want the receiver's want", ErrProtocol, t)
+	w, err := s.readWant(c, more)
+	var an answered
+	if errors.As(err, &an) { // refused before anything was sent, or a committed receive telling again (Retell)
+		return an.a, 0, nil
 	}
-	if err := json.Unmarshal(p, &w); err != nil {
-		return a, 0, fmt.Errorf("%w: want: %v", ErrProtocol, err)
-	}
-	if w.Version == 0 {
-		w.Version = MinVersion
-	}
-	if w.Version < MinVersion || w.Version > s.Manifest.Version {
-		// told, not only closed: an older receiver ends at once on the
-		// frame it does not expect, a protocol error (no retries)
-		err := fmt.Errorf("%w: want: version %d, this sender speaks %d to %d", ErrProtocol, w.Version, MinVersion, s.Manifest.Version)
-		_ = c.writeJSON(frameAnswer, Answer{Message: err.Error()})
-		_ = c.flush()
+	if err != nil {
 		return a, 0, err
 	}
 	if o.Want != nil {
@@ -180,6 +165,65 @@ func (s *Source) ServeWith(rw io.ReadWriter, o Serving) (a Answer, sent int64, e
 	err = c.readJSON(frameAnswer, &a)
 	return a, sent, err
 }
+
+// readWant reads the receiver's want, its frames' parts in one, sending
+// the manifest's entries first on its go (more). An answer in its place
+// (refused before anything was sent, a committed receive telling again:
+// Retell) is returned as the error, answered.
+func (s *Source) readWant(c *conn, more bool) (*want, error) {
+	var w want
+	for first := true; first || w.More; {
+		t, p, err := c.read(nil)
+		switch {
+		case err != nil:
+			return nil, noEOF(err)
+		case t == frameAnswer && first:
+			var a Answer
+			if err := json.Unmarshal(p, &a); err != nil {
+				return nil, err
+			}
+			return nil, answered{a}
+		case t == frameGo && first && more:
+			if err := s.writeEntries(c); err != nil {
+				return nil, err
+			}
+			if err := c.flush(); err != nil {
+				return nil, err
+			}
+			more = false
+			continue
+		case t != frameWant || (first && more):
+			return nil, fmt.Errorf("%w: frame %q, want the receiver's want", ErrProtocol, t)
+		}
+		var f want
+		if err := json.Unmarshal(p, &f); err != nil {
+			return nil, fmt.Errorf("%w: want: %v", ErrProtocol, err)
+		}
+		if !first {
+			w.Parts, w.More = append(w.Parts, f.Parts...), f.More
+			continue
+		}
+		first, w = false, f
+		if w.Version == 0 {
+			w.Version = MinVersion
+		}
+		if w.Version < MinVersion || w.Version > s.Manifest.Version {
+			// told, not only closed: an older receiver ends at once on the
+			// frame it does not expect, a protocol error (no retries)
+			err := fmt.Errorf("%w: want: version %d, this sender speaks %d to %d", ErrProtocol, w.Version, MinVersion, s.Manifest.Version)
+			_ = c.writeJSON(frameAnswer, Answer{Message: err.Error()})
+			_ = c.flush()
+			return nil, err
+		}
+		w.More = w.More && w.Version >= 6
+	}
+	return &w, nil
+}
+
+// answered is the receiver's answer read in place of its want.
+type answered struct{ a Answer }
+
+func (e answered) Error() string { return "answered: " + e.a.Message }
 
 // sendFile sends entry i: its start, its tree, every chunk outside the
 // part's runs when they are valid (the receiver verified them; spec Open),

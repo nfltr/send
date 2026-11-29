@@ -153,7 +153,12 @@ protocol: a receive striped over up to `--connections` sessions at once
 (`spec/Stripe.tla`). The sender names its highest version in the
 manifest; the receiver takes any from 5 to its own (`xfer.Version`),
 names the lower of the two in its answer (the want), and both speak that
-one. A want may carry `held`, the file bytes the receiver's stage held at
+one. Version 6 (`docs/manifest.md`) puts a manifest or a want larger
+than one 16 MiB frame in as many frames as it takes, so an offer has no
+limit on its files; one that fits one frame is version 5's, so 5 and 6
+ends work together, and a version 5 receiver offered more refuses it,
+before it writes anything, with an answer telling it to update
+(`TestOldEndsAreToldToUpdate`). A want may carry `held`, the file bytes the receiver's stage held at
 the receive's start, read by the sender for its progress line only; an
 end that sends or reads none speaks version 5 all the same. Version 5 was a hard cut before 1.0 (nfltr
 `docs/decisions/send-line-rate-2026-11-21.md`): a receiver refuses a

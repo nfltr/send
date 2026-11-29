@@ -5,6 +5,7 @@ package xfer
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -89,7 +90,11 @@ type sess struct {
 // (but ErrUnconfirmed), whether or not its answer reached the sender.
 func ReceiveFrom(ctx context.Context, first Session, o Receiving) (Answer, error) {
 	c := newConn(first)
-	m, raw, err := manifest(c)
+	frames, sum, err := manifest(c)
+	var m Manifest
+	if err == nil {
+		m, err = parseOffer(frames)
+	}
 	if err != nil {
 		_ = first.Close()
 		var rf refused
@@ -98,7 +103,7 @@ func ReceiveFrom(ctx context.Context, first Session, o Receiving) (Answer, error
 		}
 		return Answer{}, err
 	}
-	r, err := newReceiver(o.Dir, m, raw)
+	r, err := newReceiver(o.Dir, m, frames, sum)
 	if err != nil {
 		a := Answer{Message: err.Error()}
 		_ = c.writeJSON(frameAnswer, a)
@@ -181,7 +186,7 @@ func (r *receiver) stripe(ctx context.Context, first *sess, pool []piece, o Rece
 		active[s] = true
 		r.trSet(s)
 		go func() {
-			err := s.c.writeJSON(frameWant, want{Version: Version, Parts: wantParts(s.have), Held: r.held})
+			err := writeWant(s.c, want{Version: min(Version, r.m.Version), Parts: wantParts(s.have), Held: r.held})
 			if err == nil {
 				err = s.c.flush()
 			}
@@ -206,10 +211,9 @@ func (r *receiver) stripe(ctx context.Context, first *sess, pool []piece, o Rece
 				return
 			}
 			c := newConn(s)
-			m, raw, err := manifest(c)
-			if err == nil && string(raw) != string(r.raw) {
+			_, sum, err := manifest(c)
+			if err == nil && sum != r.sum {
 				err = fmt.Errorf("%w: a session of another offer", ErrProtocol)
-				_ = m
 			}
 			if err != nil {
 				_ = s.Reset()
@@ -455,6 +459,27 @@ func merge(runs [][2]int64) (out [][2]int64) {
 		}
 	}
 	return out
+}
+
+// writeWant writes w: in one frame to a version 5 sender, else in as many
+// as frameBudget takes (each but the last More).
+func writeWant(c *conn, w want) error {
+	if w.Version < 6 {
+		return c.writeJSON(frameWant, w)
+	}
+	parts, n := w.Parts, 0
+	for i, p := range parts {
+		b, _ := json.Marshal(p) // a Part always marshals
+		if n += len(b) + 1; n > frameBudget-256 && i > 0 {
+			w.Parts, w.More = parts[:i], true
+			if err := c.writeJSON(frameWant, w); err != nil {
+				return err
+			}
+			return writeWant(c, want{Version: w.Version, Parts: parts[i:]})
+		}
+	}
+	w.Parts, w.More = parts, false
+	return c.writeJSON(frameWant, w)
 }
 
 func wantParts(have map[int][][2]int64) []Part {

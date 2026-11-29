@@ -4,6 +4,7 @@
 package xfer
 
 import (
+	"bufio"
 	"context"
 	"crypto/sha256"
 	"encoding/binary"
@@ -69,35 +70,6 @@ func (o one) Close() error {
 
 func (o one) Reset() error { return o.Close() }
 
-// manifest reads a session's first frame: the offer, or the sender's
-// refusal (ErrRefused). A sender of an older protocol is refused, told.
-func manifest(c *conn) (m Manifest, raw []byte, err error) {
-	t, raw, err := c.read(nil)
-	if err != nil {
-		return m, nil, noEOF(err)
-	}
-	if t == frameAnswer { // the sender refused the session (Refuse)
-		var a Answer
-		if err := json.Unmarshal(raw, &a); err != nil {
-			return m, nil, fmt.Errorf("%w: answer: %v", ErrProtocol, err)
-		}
-		return m, nil, refused{a}
-	}
-	if t != frameManifest {
-		return m, nil, fmt.Errorf("%w: frame %q, want the manifest", ErrProtocol, t)
-	}
-	if err := json.Unmarshal(raw, &m); err != nil {
-		return m, nil, fmt.Errorf("%w: manifest: %v", ErrProtocol, err)
-	}
-	if m.Version < MinVersion {
-		msg := fmt.Sprintf("the sender speaks protocol version %d, this receiver %d to %d: update the older end", m.Version, MinVersion, Version)
-		_ = c.writeJSON(frameAnswer, Answer{Message: msg})
-		_ = c.flush()
-		return m, nil, refused{Answer{Message: msg}}
-	}
-	return m, raw, nil
-}
-
 // refused is a sender's refusal, its answer.
 type refused struct{ a Answer }
 
@@ -126,8 +98,12 @@ func answer(c *conn, a Answer) (Answer, error) {
 // bytes); else nothing is answered.
 func Retell(rw io.ReadWriter, a Answer) error {
 	c := newConn(rw)
-	var m Manifest
-	if err := c.readJSON(frameManifest, &m); err != nil {
+	frames, _, err := manifest(c)
+	if err != nil {
+		return err
+	}
+	m, err := parseOffer(frames)
+	if err != nil {
 		return err
 	}
 	if !a.OK || countFiles(m) != a.Files || countBytes(m) != a.Bytes {
@@ -141,8 +117,8 @@ func Retell(rw io.ReadWriter, a Answer) error {
 
 type receiver struct {
 	m         Manifest
-	raw       []byte   // the manifest as the sender sent it
-	sum       string   // the manifest's SHA-256
+	frames    [][]byte // the manifest's frames as the sender sent them
+	sum       string   // their SHA-256 (manifest)
 	root      *os.Root // dir
 	stage     string   // its name in dir
 	sr        *os.Root // the stage
@@ -171,7 +147,17 @@ const intentName = StagePrefix + "intent"
 
 type intent struct {
 	Manifest string `json:"manifest"`
-	Offer    []byte `json:"offer"` // the manifest's bytes (base64 in JSON: exact)
+	Offer    []byte `json:"offer,omitempty"` // a one-frame manifest's bytes (base64 in JSON: exact)
+	// Frames: a larger manifest's frames' bytes (version 6).
+	Frames [][]byte `json:"frames,omitempty"`
+}
+
+// offer is the record's manifest frames.
+func (in intent) offer() [][]byte {
+	if in.Frames != nil {
+		return in.Frames
+	}
+	return [][]byte{in.Offer}
 }
 
 // newReceiver checks the manifest (relative names inside dir, files and
@@ -179,11 +165,11 @@ type intent struct {
 // and opens the offer's stage, named by the manifest's digest, taking its
 // lock (spec Commit.tla Open): another receive holding it refuses this one
 // (StageBusyError).
-func newReceiver(dir string, m Manifest, raw []byte) (*receiver, error) {
+func newReceiver(dir string, m Manifest, frames [][]byte, sum string) (*receiver, error) {
 	if traceOn {
 		defer traceAtomic()()
 	}
-	r := &receiver{m: m, raw: raw}
+	r := &receiver{m: m, frames: frames, sum: sum}
 	var err error
 	if r.tops, err = checkManifest(m); err != nil {
 		return nil, err
@@ -193,8 +179,6 @@ func newReceiver(dir string, m Manifest, raw []byte) (*receiver, error) {
 		return nil, err
 	}
 	r.root = root
-	sum := sha256.Sum256(raw)
-	r.sum = hex.EncodeToString(sum[:])
 	r.stage = StagePrefix + r.sum[:16]
 	err = root.Mkdir(r.stage, 0o700)
 	created := err == nil
@@ -321,7 +305,15 @@ func (r *receiver) finishStage(stage string, lk *os.File) {
 		return
 	}
 	s := &receiver{root: r.root, stage: stage, lk: lk, sum: in.Manifest, finishing: true}
-	if sum := sha256.Sum256(in.Offer); hex.EncodeToString(sum[:]) != in.Manifest || json.Unmarshal(in.Offer, &s.m) != nil {
+	d := sha256.New()
+	for _, f := range in.offer() {
+		d.Write(f)
+	}
+	if hex.EncodeToString(d.Sum(nil)) != in.Manifest {
+		release(lk) // not readable as this stage's: kept, never trusted
+		return
+	}
+	if s.m, err = parseOffer(in.offer()); err != nil {
 		release(lk) // not readable as this stage's: kept, never trusted
 		return
 	}
@@ -979,15 +971,19 @@ func (r *receiver) holds(e Entry) bool {
 
 // writeIntent writes the intent record and puts it on stable storage.
 func (r *receiver) writeIntent() error {
-	b, err := json.Marshal(intent{Manifest: r.sum, Offer: r.raw})
-	if err != nil {
-		return err
+	in := intent{Manifest: r.sum, Offer: r.frames[0]}
+	if len(r.frames) > 1 {
+		in = intent{Manifest: r.sum, Frames: r.frames}
 	}
 	f, err := r.sr.OpenFile(intentName, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o600)
 	if err != nil {
 		return err
 	}
-	if _, err = f.Write(b); err == nil {
+	w := bufio.NewWriter(f)
+	if err = json.NewEncoder(w).Encode(in); err == nil {
+		err = w.Flush()
+	}
+	if err == nil {
 		err = f.Sync()
 	}
 	if cerr := f.Close(); err == nil {
