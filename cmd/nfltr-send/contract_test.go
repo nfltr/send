@@ -19,7 +19,7 @@ import (
 
 	"github.com/nfltr/relay/client/nfnet"
 	"github.com/nfltr/relay/client/relaytrust"
-	"github.com/nfltr/send/internal/xfer"
+	"github.com/nfltr/send/xfer"
 )
 
 // docs/v1-contract.md lists exactly what the code has: each command's

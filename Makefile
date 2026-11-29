@@ -31,7 +31,7 @@ check:
 	GOOS=windows GOARCH=amd64 go vet ./...
 	GOOS=windows GOARCH=amd64 go build -o /dev/null ./cmd/nfltr-send
 	go test -race ./...
-	go test -run '^$$' -fuzz FuzzReceive -fuzztime 10s ./internal/xfer/
+	go test -run '^$$' -fuzz FuzzReceive -fuzztime 10s ./xfer/
 
 spec:
 	@set -e; t=$$(sh scripts/fetch-tla.sh); \
@@ -64,7 +64,7 @@ bench-line:
 # machine's temp file system (lane SPEED-RECV; nfltr
 # docs/decisions/send-line-rate-2026-11-21.md "Step 6").
 bench-write:
-	go test -run '^$$' -bench BenchmarkStripedWrite -benchtime 1x -count 6 ./internal/xfer/
+	go test -run '^$$' -bench BenchmarkStripedWrite -benchtime 1x -count 6 ./xfer/
 
 # make bench-ab AB='base= ps=github.com/nfltr/link/pathswitch@v0.1.4': the
 # CPU benchmarks (direct and relayed) of builds differing only in their

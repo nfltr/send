@@ -15,7 +15,7 @@ import (
 	"time"
 
 	"github.com/nfltr/relay/client/nfnet"
-	"github.com/nfltr/send/internal/xfer"
+	"github.com/nfltr/send/xfer"
 )
 
 // meter is a transfer's progress on w (a transfer of minutes otherwise

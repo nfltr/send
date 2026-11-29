@@ -14,7 +14,7 @@ import (
 	"time"
 
 	"github.com/nfltr/relay/client/nfnet"
-	"github.com/nfltr/send/internal/xfer"
+	"github.com/nfltr/send/xfer"
 )
 
 // meterRun drives a meter through a receive: no byte yet, 40 % in, a

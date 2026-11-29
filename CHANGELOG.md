@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- **The transfer engine is a Go package.** `github.com/nfltr/send/xfer`
+  (and `xfer/verified`), until now `internal/xfer`, unchanged: the
+  receiver-pulled, BLAKE3-verified, resumable and striped transfer over
+  any session (`NewSource`, `ServeWith`, `ReceiveFrom`, `Retell`,
+  `Refuse`). nfltr's `cat cp` and `cat serve --recv` run it, so the two
+  carry one engine (nfltr `docs/decisions/cat-parity-2026-11-30.md`).
+  The wire protocol is unchanged (version 5).
+- Built with relay/client v0.29.3, relay-core v0.20.7, relay/proto
+  v0.23.2 (the versions nfltr selects).
+
 ## v0.1.15
 
 - **Both ends show their progress.** A transfer of minutes printed

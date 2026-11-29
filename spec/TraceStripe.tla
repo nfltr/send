@@ -4,7 +4,7 @@
 \*
 \* Trace validation of Stripe.tla: the steps one file's receiver recorded
 \* across the sessions of its receives (xfer -tags sendtrace,
-\* <stage>-s<entry>.ndjson; internal/xfer/trace_on.go) must be a behaviour
+\* <stage>-s<entry>.ndjson; xfer/trace_on.go) must be a behaviour
 \* of Stripe. Lines: Start (a receive begins: its pool, the file's chunks
 \* that do not verify on disk), Open (session k's set), Send (k's next
 \* chunk verified and written at index i: Read), Bad (refused there: Read

@@ -13,7 +13,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/nfltr/send/internal/xfer/verified"
+	"github.com/nfltr/send/xfer/verified"
 )
 
 // Session is one session of a transfer, the receiver's end. Reset cuts

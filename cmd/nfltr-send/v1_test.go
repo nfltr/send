@@ -15,7 +15,7 @@ import (
 	"time"
 
 	"github.com/nfltr/relay/client/nfnet"
-	"github.com/nfltr/send/internal/xfer"
+	"github.com/nfltr/send/xfer"
 )
 
 // receive refuses a relay flag (the address names its relay) as a usage

@@ -34,7 +34,7 @@ import (
 	"github.com/nfltr/relay/client/nf1"
 	"github.com/nfltr/relay/client/nfnet"
 	"github.com/nfltr/relay/client/relaytrust"
-	"github.com/nfltr/send/internal/xfer"
+	"github.com/nfltr/send/xfer"
 )
 
 const usage = `nfltr-send: send files between two machines, end to end encrypted

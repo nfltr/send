@@ -197,5 +197,10 @@ darwin and windows on amd64 and arm64, `SHA256SUMS`, and
 - The sender's session limits (16 at once), which path a transfer takes,
   throughput, memory.
 - Builds with `-tags sendtrace` (`$SENDTRACE`), the relay SDK's own
-  diagnostics variables. The module has no Go API: its packages are
-  under `internal/`.
+  diagnostics variables.
+
+The module's Go API is package `xfer` (and `xfer/verified`): the
+transfer engine over any `io.ReadWriter` session, so another client
+(nfltr's `cat cp` and `cat serve --recv`, lane CATPARITY) runs the same
+engine instead of a second one. Until v1.0.0 its exported names may
+change in a minor release; the wire protocol above may not.

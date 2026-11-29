@@ -317,7 +317,7 @@ of 100 GiB; each run is `run.sh` with `TIMEOUT=14400`.
   more per run (425.9 GB read over the two runs, 214.7 GB of it the two
   BLAKE3 checks below). That time is in "address to received". The read
   is the receiver's check of the whole file on its disk against the
-  offered root before it commits (`internal/xfer/receive.go` `verify`;
+  offered root before it commits (`xfer/receive.go` `verify`;
   `spec/Resume.tla` `Finish`). The per-chunk checks on arrival do not
   replace it: they cannot see a chunk that changes on the disk after it
   was written (`Rot`), and the model's `no-final-check` mutant, which

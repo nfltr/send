@@ -15,7 +15,7 @@ import (
 
 	"github.com/nfltr/relay-core/relaycoretest"
 	"github.com/nfltr/relay/client/nfnet"
-	"github.com/nfltr/send/internal/xfer"
+	"github.com/nfltr/send/xfer"
 )
 
 // receiveJSON is receiveFrom with --json, returning the exit status and
