@@ -33,13 +33,13 @@ func main() {
 		for i := range *n {
 			d := filepath.Join(*dir, "many", fmt.Sprintf("d%05d", i / *per))
 			if i%*per == 0 {
-				must(os.MkdirAll(d, 0o755))
+				must(os.MkdirAll(d, 0o755)) // #nosec G301 -- a bench tree of test data, as a user's would be
 			}
 			b0 := byte(i)
 			if len(b) > 0 {
 				b[0] = b0
 			}
-			must(os.WriteFile(filepath.Join(d, fmt.Sprintf("f%07d", i)), b, 0o644))
+			must(os.WriteFile(filepath.Join(d, fmt.Sprintf("f%07d", i)), b, 0o644)) // #nosec G306 -- a bench tree of test data, as a user's would be
 		}
 	case "send":
 		s, err := xfer.NewSource([]string{*dir})
