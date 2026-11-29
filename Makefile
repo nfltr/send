@@ -119,7 +119,7 @@ reliability-soak-relayed:
 # (bench/rel/cross.sh; docs/v1-contract.md "Compatibility"); Linux with
 # docker. A check workflow job; not in make ci. A release
 # moves SEND_PREV to itself.
-SEND_PREV ?= v0.1.12
+SEND_PREV ?= v0.2.0
 export SEND_PREV
 cross-version:
 	sh bench/rel/cross.sh

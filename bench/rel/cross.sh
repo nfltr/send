@@ -15,7 +15,11 @@
 # against v0.1.12 or earlier (direct paths sealed twice, hint d1; nfltr
 # docs/decisions/direct-once-2026-11-22.md) this receiver exits 12 at once
 # and an older receiver 6 (its reset, naming the sender's reason: no
-# direct path formed and no account).
+# direct path formed and no account); against v0.2.0 or later the sender
+# with no account completes direct (exit 0) both ways. A release before
+# v0.2.0 (relay client generation 3) is refused by nfltr-relay v2.1.90 and
+# later as a sender (the generation 4 hard cut: docs/v1-contract.md), so
+# SEND_PREV is v0.2.0 or later against such a relay.
 # Results in REL_OUT/<sender>-<receiver>.
 # Exit 0 only when every transfer of both ways ended so.
 set -eu
@@ -38,7 +42,7 @@ anon=${CROSS_ANON_CELLS:-'^anon-direct$'}
 rc=0
 # Against v0.1.12 (protocol 5 too) a sender with an account is carried
 # relayed: the file cells must succeed (exit 0) both ways.
-case $SEND_PREV in v0.1.1[01]|v0.1.[0-9]) codes="4 12|6 6" ;; *) codes="0 12|0 6" ;; esac
+case $SEND_PREV in v0.1.1[01]|v0.1.[0-9]) codes="4 12|6 6" ;; v0.1.1[2-5]) codes="0 12|0 6" ;; *) codes="0 0|0 0" ;; esac
 old_ifs=$IFS IFS='|'
 set -- $codes
 IFS=$old_ifs

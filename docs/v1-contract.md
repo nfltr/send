@@ -168,6 +168,11 @@ direct path too (its relay client seals each byte once there, sender
 hint `d2`; nfltr `docs/decisions/direct-once-2026-11-22.md`): against
 v0.1.12 or earlier, with a sender with no account, a newer receiver exits
 12 at once and an older one 6 (its reset, naming the sender's reason).
+v0.2.0 is a hard cut at the relay (relay client generation 4: the agent
+wire under `nfltr.relay.v1`, which nfltr-relay v2.1.90 and later serve
+alone): those relays refuse a sender of an earlier release at once (exit
+6, "this nfltr is too old for this relay"); its receive still completes.
+Between v0.2.0 and later ends a sender with no account completes direct.
 `make cross-version`
 (`bench/rel/cross.sh`, a check workflow job) runs the
 previous release (`SEND_PREV`, downloaded from its GitHub release, its
