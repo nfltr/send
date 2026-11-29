@@ -65,15 +65,18 @@ The engine holds the manifest's entries in memory at both ends, as it
 did; what this change removes is the 16 MiB frame limit, not that. A
 frame is built and parsed one at a time; the receiver keeps the frames'
 bytes for its intent record, as version 5 kept the one frame's. The
-bound is per entry: measured below (bytes of peak RSS per file at each
-end). A manifest held on disk rather than in memory would bound it by a
+bound is per entry, measured (`bench/many`, below): at most about 1 KiB
+of peak RSS per file at either end, 1,000,000 files in under 1 GiB a
+side and 2,000,000 empty files in 1.5 GiB (send) and 1.0 GiB (receive).
+A manifest held on disk rather than in memory would bound it by a
 constant; it is not done here (see "Left").
 
 ## Measured
 
-`bench/many` (this lane; both ends separate processes over a local
-socket, peak RSS from `/usr/bin/time -l`, one run each, on the lane's
-Mac): see the table in the lane report and in `bench/many/README.md`.
+[`bench/many/README.md`](../bench/many/README.md): each end its own
+process over a Unix socket, before (cc6462f) and after, 90,000,
+1,000,000 and 2,000,000 files: before, 1,000,000 failed on the frame;
+after, every run landed.
 
 ## Dogfood
 
