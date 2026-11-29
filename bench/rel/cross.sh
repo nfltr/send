@@ -19,6 +19,7 @@
 # Results in REL_OUT/<sender>-<receiver>.
 # Exit 0 only when every transfer of both ways ended so.
 set -eu
+NFLTR_VERSION="${NFLTR_VERSION:-$(curl -fsS https://storage.googleapis.com/nfltr-downloads/nfltr/LATEST)}" # the released nfltr unless set (Makefile)
 here=$(cd "$(dirname "$0")/../.." && pwd)
 : "${SEND_PREV:?the previous release, e.g. v0.1.7}" "${NFLTR_VERSION:?}"
 out=${REL_OUT:-${TMPDIR:-/tmp}/nfltr-send-cross-$(date -u +%Y%m%dT%H%M%SZ)}
