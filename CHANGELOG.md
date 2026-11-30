@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## v0.2.2
+
+- Dependency update: relay client, relay-core and link pathswitch of round
+  r97.
+
+## v0.2.1
 
 - **No limit on the files of a transfer.** The manifest was one 16 MiB
   frame, about 95,000 files at 30-character paths; a larger offer failed
