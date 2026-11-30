@@ -4,7 +4,7 @@ go 1.27.2
 
 require (
 	github.com/nfltr/blake3 v1.5.2
-	github.com/nfltr/relay-core v0.20.7
+	github.com/nfltr/relay-core v0.20.8
 	github.com/nfltr/relay/client v0.29.3
 	github.com/spf13/viper v1.21.0
 	golang.org/x/sys v0.49.0
@@ -13,6 +13,7 @@ require (
 require (
 	github.com/beorn7/perks v1.0.1 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
+	github.com/coreos/go-systemd/v22 v22.7.0 // indirect
 	github.com/flynn/noise v1.1.0 // indirect
 	github.com/fsnotify/fsnotify v1.9.0 // indirect
 	github.com/go-viper/mapstructure/v2 v2.4.0 // indirect
