@@ -4,8 +4,8 @@ go 1.27.2
 
 require (
 	github.com/nfltr/blake3 v1.5.2
-	github.com/nfltr/relay-core v0.20.10-0.20261201064719-5140a5917d85
-	github.com/nfltr/relay/client v0.29.5-0.20261201064534-7b7278b9947f
+	github.com/nfltr/relay-core v0.20.10-0.20261201090547-c7de77d759a0
+	github.com/nfltr/relay/client v0.29.5-0.20261201085843-0ecec5f93bc3
 	github.com/spf13/viper v1.21.0
 	golang.org/x/sys v0.49.0
 )
