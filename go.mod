@@ -4,8 +4,8 @@ go 1.27.2
 
 require (
 	github.com/nfltr/blake3 v1.5.2
-	github.com/nfltr/relay-core v0.20.10-0.20261201101918-c1a98002ce22
-	github.com/nfltr/relay/client v0.29.5-0.20261201100909-d3313155561a
+	github.com/nfltr/relay-core v0.20.11-0.20261201131420-928a83ef3bc1
+	github.com/nfltr/relay/client v0.29.6-0.20261201131349-d95cabf365da
 	github.com/spf13/viper v1.21.0
 	golang.org/x/sys v0.49.0
 )
@@ -29,7 +29,7 @@ require (
 	github.com/nfltr/link/pathswitch v0.1.7 // indirect
 	github.com/nfltr/link/peerlink/quiclink v0.10.2 // indirect
 	github.com/nfltr/quic-go v0.63.1-nfltr.11 // indirect
-	github.com/nfltr/relay/proto v0.23.3-0.20261201064415-54cd7a117976 // indirect
+	github.com/nfltr/relay/proto v0.23.4-0.20261201131133-2f37e80683b3 // indirect
 	github.com/pelletier/go-toml/v2 v2.2.4 // indirect
 	github.com/pires/go-proxyproto v0.16.0 // indirect
 	github.com/prometheus/client_golang v1.23.2 // indirect
