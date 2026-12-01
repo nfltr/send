@@ -179,12 +179,16 @@ github.com/nfltr/relay-core v0.20.10-0.20261201064719-5140a5917d85 h1:sUEgx0ev3F
 github.com/nfltr/relay-core v0.20.10-0.20261201064719-5140a5917d85/go.mod h1:XBZf/Jt89JTZrYWRcTs9suM1RUvvOtwNqFqWCWDxUaI=
 github.com/nfltr/relay-core v0.20.10-0.20261201090547-c7de77d759a0 h1:Q7KIqLBO4onRKoCit5E7tD0tCnsaj2sWdBuS4TBlPjY=
 github.com/nfltr/relay-core v0.20.10-0.20261201090547-c7de77d759a0/go.mod h1:h/9XnI+cttRbG8+S3x7ZU/PUvvlO7pdkoJ37tJNe66A=
+github.com/nfltr/relay-core v0.20.10-0.20261201101918-c1a98002ce22 h1:Of9aGEMUD/nL9YQ8OSQlNyFZduQ76jw6rR73W70X7HY=
+github.com/nfltr/relay-core v0.20.10-0.20261201101918-c1a98002ce22/go.mod h1:wuqt11jhOkALCIc2qGKEZc8+3XQeqZR4mI5IzPVUSBw=
 github.com/nfltr/relay-core v0.20.10/go.mod h1:axY2KO7isWk1M3W8TI74/noMF2gRQk2a61Cmnh+sHcw=
 github.com/nfltr/relay/client v0.29.5 h1:DchNG/NMs+ASorGxcqsPyJAqRU1k8ZOAZSJ6LJxuUSQ=
 github.com/nfltr/relay/client v0.29.5-0.20261201064534-7b7278b9947f h1:DGrqtqPz7vfYqwedYBDr3/Nd5eoEnmI3To98FhtSlvE=
 github.com/nfltr/relay/client v0.29.5-0.20261201064534-7b7278b9947f/go.mod h1:DGKrDlddQaOUX/O73aqe++lyplHLhfhWY1BH5AYbjJY=
 github.com/nfltr/relay/client v0.29.5-0.20261201085843-0ecec5f93bc3 h1:P6aHaaDObKcI/w/TEX+Dtb2zpRfoT5pBL/OSLA0P460=
 github.com/nfltr/relay/client v0.29.5-0.20261201085843-0ecec5f93bc3/go.mod h1:DGKrDlddQaOUX/O73aqe++lyplHLhfhWY1BH5AYbjJY=
+github.com/nfltr/relay/client v0.29.5-0.20261201100909-d3313155561a h1:8HFpWVZqfTGKAlT0LupOZ5jem583H3IEM7IghBWsPKw=
+github.com/nfltr/relay/client v0.29.5-0.20261201100909-d3313155561a/go.mod h1:DGKrDlddQaOUX/O73aqe++lyplHLhfhWY1BH5AYbjJY=
 github.com/nfltr/relay/client v0.29.5/go.mod h1:Vs1Jt9Cv6jfZBhHnQDz0XPCMVhb0t0SLCRezGl+oPPk=
 github.com/nfltr/relay/proto v0.23.3 h1:5AREmCFcm+QdBxf/JFgJ+ZYNiTe5B2+e5SgmANYkjRU=
 github.com/nfltr/relay/proto v0.23.3-0.20261201064415-54cd7a117976 h1:o0FlkO96mWlycHyANvF0cmMJoVjVHy2JPoQrZSGXISU=
