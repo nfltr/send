@@ -294,3 +294,66 @@ func TestPoolShares(t *testing.T) {
 		t.Fatalf("putBack: %v", p)
 	}
 }
+
+// A sender that dials (nfltr cp to serve --recv): the receive's Open waits
+// for the sender's next session, which the sender opens only after its
+// last one was answered. A session that ends with chunks left asks for
+// one more while an earlier Open still waits; the session that empties
+// the pool with none other open commits (spec Stripe.tla Finish), not
+// answered Part while that Open waits (nfltr cp of two small files
+// never committed).
+func TestStripedReceiveCommitsWithAnOpenWaiting(t *testing.T) {
+	shortRuns(t, 1)
+	src := tree(t, 3*maxData)
+	s, err := NewSource([]string{src})
+	must(t, err)
+	dst := t.TempDir()
+	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+	defer cancel()
+	dials := make(chan Session)
+	open := func(ctx context.Context) (Session, error) {
+		select {
+		case c := <-dials:
+			return c, nil
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		}
+	}
+	type result struct {
+		a   Answer
+		err error
+	}
+	got := make(chan result, 1)
+	c, r := net.Pipe()
+	go func() {
+		a, err := ReceiveFrom(ctx, one{r}, Receiving{Dir: dst, K: 2, Open: open})
+		got <- result{a, err}
+	}()
+	for n := 1; ; n++ {
+		a, _, err := s.ServeWith(c, Serving{})
+		_ = c.Close()
+		if err != nil {
+			t.Fatalf("session %d: %v", n, err)
+		}
+		if !a.Part {
+			break
+		}
+		if n == 6 {
+			t.Fatalf("%d sessions answered Part, none the commit", n)
+		}
+		var next net.Conn
+		c, next = net.Pipe()
+		select {
+		case dials <- one{next}:
+		case <-ctx.Done():
+			t.Fatalf("the receive opened no session after %d answered Part", n)
+		}
+	}
+	res := <-got
+	if res.err != nil || !res.a.OK {
+		t.Fatalf("receive %+v, %v", res.a, res.err)
+	}
+	if digest(t, src) != digest(t, dst+"/data") {
+		t.Fatal("differs from the source")
+	}
+}

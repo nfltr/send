@@ -213,6 +213,21 @@ func (r *receiver) stripe(ctx context.Context, first *sess, pool []piece, o Rece
 		bg       sync.WaitGroup // Part answers and closes
 	)
 	defer bg.Wait()
+	// An Open still waiting when the receive returns (its last session
+	// committed: spec Finish needs no open one) is cancelled, and a
+	// session it got is reset: nothing reads opens any more.
+	openCtx, cancelOpens := context.WithCancel(ctx)
+	done := make(chan struct{})
+	defer func() { cancelOpens(); close(done) }()
+	send := func(op opened) {
+		select {
+		case opens <- op:
+		case <-done:
+			if op.s != nil {
+				_ = op.s.s.Reset()
+			}
+		}
+	}
 	start := func(s *sess) {
 		s.slot = slices.Index(slots[1:], false) + 1
 		slots[s.slot] = true
@@ -240,9 +255,9 @@ func (r *receiver) stripe(ctx context.Context, first *sess, pool []piece, o Rece
 	open := func() {
 		opening++
 		go func() {
-			s, err := o.Open(ctx)
+			s, err := o.Open(openCtx)
 			if err != nil {
-				opens <- opened{nil, err}
+				send(opened{nil, err})
 				return
 			}
 			c := newConn(s)
@@ -252,10 +267,10 @@ func (r *receiver) stripe(ctx context.Context, first *sess, pool []piece, o Rece
 			}
 			if err != nil {
 				_ = s.Reset()
-				opens <- opened{nil, err}
+				send(opened{nil, err})
 				return
 			}
-			opens <- opened{&sess{s: s, c: c}, nil}
+			send(opened{&sess{s: s, c: c}, nil})
 		}()
 	}
 	// abort cuts every session and waits for them: nothing writes into
@@ -311,7 +326,7 @@ func (r *receiver) stripe(ctx context.Context, first *sess, pool []piece, o Rece
 			pool = putBack(pool, rest(s.set, s.done.Load()))
 			r.trDone(s, e.err)
 			switch {
-			case e.err == nil && len(pool) == 0 && len(active) == 0 && opening == 0:
+			case e.err == nil && len(pool) == 0 && len(active) == 0:
 				return r.final(s, o.End)
 			case e.err == nil:
 				part(s)
