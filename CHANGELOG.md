@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **A receiver bounds what one offer asks it to hold.** `ReceiveFrom`
+  refuses, before it opens a stage, an offer of more than 1,048,576
+  entries, more than 1 TiB of files or a manifest of more than 256 MiB
+  (held in memory), and tells the sender which limit; the receiver sets
+  its own with `Receiving.MaxEntries`, `MaxBytes` and `MaxManifest`
+  (`docs/manifest.md`, Limits; `TestReceiverBoundsTheOffer`,
+  `TestReceiverRefusesAnOfferOverTheDefaultBytes`).
+
 ## v0.2.2
 
 - Dependency update: relay client, relay-core and link pathswitch of round

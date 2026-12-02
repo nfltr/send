@@ -98,7 +98,7 @@ func answer(c *conn, a Answer) (Answer, error) {
 // bytes); else nothing is answered.
 func Retell(rw io.ReadWriter, a Answer) error {
 	c := newConn(rw)
-	frames, _, err := manifest(c)
+	frames, _, err := manifest(c, maxManifest)
 	if err != nil {
 		return err
 	}

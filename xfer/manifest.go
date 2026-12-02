@@ -90,8 +90,10 @@ func (s *Source) batch(at int) ([]byte, int) {
 
 // manifest reads a session's offer: its frames, as sent, and their
 // digest, or the sender's refusal (ErrRefused). A sender of an older
-// protocol is refused, told. A head is answered with the go.
-func manifest(c *conn) (frames [][]byte, sum string, err error) {
+// protocol is refused, told. A head is answered with the go. An offer
+// whose frames are more than limit bytes is refused, told, once the
+// sender has sent them: they are read and dropped, not held.
+func manifest(c *conn, limit int64) (frames [][]byte, sum string, err error) {
 	t, raw, err := c.read(nil)
 	if err != nil {
 		return nil, "", noEOF(err)
@@ -122,7 +124,8 @@ func manifest(c *conn) (frames [][]byte, sum string, err error) {
 	d := sha256.New()
 	d.Write(raw)
 	frames = [][]byte{raw}
-	if h.More {
+	n := int64(len(raw))
+	if h.More && n <= limit {
 		if err := c.write(frameGo, nil); err != nil {
 			return nil, "", err
 		}
@@ -130,7 +133,7 @@ func manifest(c *conn) (frames [][]byte, sum string, err error) {
 			return nil, "", err
 		}
 	}
-	for more := h.More; more; {
+	for more := h.More && n <= limit; more; {
 		t, p, err := c.read(nil)
 		if err != nil {
 			return nil, "", noEOF(err)
@@ -141,9 +144,19 @@ func manifest(c *conn) (frames [][]byte, sum string, err error) {
 		if t != frameEntries || json.Unmarshal(p, &es) != nil {
 			return nil, "", fmt.Errorf("%w: frame %q, want the manifest's entries", ErrProtocol, t)
 		}
+		more = es.More
+		if n += int64(len(p)); n > limit {
+			frames = nil
+			continue
+		}
 		d.Write(p)
 		frames = append(frames, p)
-		more = es.More
+	}
+	if n > limit {
+		msg := fmt.Sprintf("the offer's manifest is more than this receiver takes (%d bytes)", limit)
+		_ = c.writeJSON(frameAnswer, Answer{Message: msg})
+		_ = c.flush()
+		return nil, "", refused{Answer{Message: msg}}
 	}
 	return frames, hex.EncodeToString(d.Sum(nil)), nil
 }

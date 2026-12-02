@@ -48,6 +48,37 @@ type Receiving struct {
 	// sender's clean end: cmd's senderEnd); its error is returned with
 	// the answer, wrapped in ErrUnconfirmed. nil: none.
 	End func(Session) error
+	// MaxEntries, MaxBytes and MaxManifest bound what one offer may ask
+	// this receiver to hold: its entries, its files' bytes, its manifest's
+	// bytes (held in memory). An offer over one is refused, the sender
+	// told, before a stage is opened. 0: the default (1,048,576 entries,
+	// 1 TiB, 256 MiB).
+	MaxEntries  int
+	MaxBytes    int64
+	MaxManifest int64
+}
+
+// or is v, or d when v is 0.
+func or[T int | int64](v, d T) T {
+	if v == 0 {
+		return d
+	}
+	return v
+}
+
+// bound refuses m when it is over o's entries or bytes.
+func (o Receiving) bound(m Manifest) error {
+	if n := or(o.MaxEntries, maxEntries); len(m.Entries) > n {
+		return fmt.Errorf("the offer has %d entries, more than this receiver takes (%d)", len(m.Entries), n)
+	}
+	limit, total := or(o.MaxBytes, maxBytes), int64(0)
+	for _, e := range m.Entries {
+		if e.Size > limit-total {
+			return fmt.Errorf("the offer's files are more than this receiver takes (%d bytes)", limit)
+		}
+		total += max(e.Size, 0)
+	}
+	return nil
 }
 
 // ErrUnconfirmed: a committed receive whose final session ended before
@@ -90,7 +121,7 @@ type sess struct {
 // (but ErrUnconfirmed), whether or not its answer reached the sender.
 func ReceiveFrom(ctx context.Context, first Session, o Receiving) (Answer, error) {
 	c := newConn(first)
-	frames, sum, err := manifest(c)
+	frames, sum, err := manifest(c, or(o.MaxManifest, maxManifest))
 	var m Manifest
 	if err == nil {
 		m, err = parseOffer(frames)
@@ -103,7 +134,11 @@ func ReceiveFrom(ctx context.Context, first Session, o Receiving) (Answer, error
 		}
 		return Answer{}, err
 	}
-	r, err := newReceiver(o.Dir, m, frames, sum)
+	err = o.bound(m)
+	var r *receiver
+	if err == nil {
+		r, err = newReceiver(o.Dir, m, frames, sum)
+	}
 	if err != nil {
 		a := Answer{Message: err.Error()}
 		_ = c.writeJSON(frameAnswer, a)
@@ -211,7 +246,7 @@ func (r *receiver) stripe(ctx context.Context, first *sess, pool []piece, o Rece
 				return
 			}
 			c := newConn(s)
-			_, sum, err := manifest(c)
+			_, sum, err := manifest(c, or(o.MaxManifest, maxManifest))
 			if err == nil && sum != r.sum {
 				err = fmt.Errorf("%w: a session of another offer", ErrProtocol)
 			}

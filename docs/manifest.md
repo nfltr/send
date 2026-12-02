@@ -71,6 +71,24 @@ side and 2,000,000 empty files in 1.5 GiB (send) and 1.0 GiB (receive).
 A manifest held on disk rather than in memory would bound it by a
 constant; it is not done here (see "Left").
 
+## Limits
+
+Each receive bounds what one offer may ask the receiver to hold
+(`Receiving.MaxEntries`, `MaxBytes`, `MaxManifest`; 0 takes the
+default):
+
+| limit | default | what it bounds |
+|---|---|---|
+| entries | 1,048,576 | the entries held in memory (about 1 KiB each, below) |
+| bytes | 1 TiB | the files' bytes written to disk |
+| manifest | 256 MiB | the manifest's frames held in memory |
+
+An offer over one is refused before a stage is opened, and the answer
+names the limit. A manifest over its limit is read to its last frame and
+dropped, frame by frame, before the answer, so the sender, which reads
+nothing while it sends its entries, gets it (`TestReceiverBoundsTheOffer`,
+`TestReceiverRefusesAnOfferOverTheDefaultBytes`).
+
 ## Measured
 
 [`bench/many/README.md`](../bench/many/README.md): each end its own

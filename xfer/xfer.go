@@ -73,6 +73,15 @@ const (
 	maxSize    = 1 << 50 // a file's
 )
 
+// What one offer may ask a receiver to hold unless its Receiving says
+// otherwise (docs/manifest.md, Limits): about 1 GiB of memory at 1 KiB
+// per entry, measured.
+const (
+	maxEntries  = 1 << 20   // entries
+	maxBytes    = 1 << 40   // the files' bytes
+	maxManifest = 256 << 20 // the manifest's frames, held in memory
+)
+
 // frameBudget is what a sender puts in one manifest frame and a receiver
 // in one want frame before it starts the next (a test makes it smaller).
 var frameBudget = maxControl

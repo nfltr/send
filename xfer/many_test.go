@@ -79,7 +79,7 @@ func TestManyFrames(t *testing.T) {
 		x, y := net.Pipe()
 		defer x.Close() //nolint:errcheck
 		go func() { _, _, _ = s.Serve(x) }()
-		frames, _, err := manifest(newConn(y))
+		frames, _, err := manifest(newConn(y), maxManifest)
 		must(t, err)
 		if len(frames) < 3 {
 			t.Fatalf("%d frames, want a head and two or more entries frames", len(frames))
