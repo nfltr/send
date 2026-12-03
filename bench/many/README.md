@@ -6,9 +6,9 @@ process over a Unix socket (no relay, no TLS, one session), and prints
 each end's wall time and peak RSS (`/usr/bin/time -l` on macOS, `-v` on
 Linux). `BIN` names a built `bench/many` (to compare two builds).
 
-## 2026-11-30, lane CATBIG (docs/manifest.md)
+## 2026-11-30 (docs/manifest.md)
 
-The lane's Mac (Apple silicon, 10 cores, APFS, shared with other lanes:
+The Mac (Apple silicon, 10 cores, APFS, shared with other lanes:
 load 13 to 40), one run each. before: cc6462f (protocol 5); after:
 f91e0ce (protocol 6). Wall time: the sender's, from its start (walking
 and hashing the tree) to the answer; in brackets the receiver's, from

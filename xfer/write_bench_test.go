@@ -25,8 +25,7 @@ func cpuTime() time.Duration {
 // once (the kernel's inode lock spins), "receive" the receive's way
 // (preallocate, writeChunk), "direct" as the receive writes on Linux
 // (writeChunk's direct writes; skipped where there are none: tmpfs). CPU s per GiB from the process's CPU time
-// (cpuTime); lane SPEED-RECV's guard of nfltr docs/performance-ledger.md
-// (box, ext4: plain 1.47, receive 0.58).
+// (cpuTime; box, ext4: plain 1.47, receive 0.58).
 func BenchmarkStripedWrite(b *testing.B) {
 	const size, run, k = 1 << 30, 64 << 20, 4
 	for _, mode := range []string{"plain", "receive", "direct"} {

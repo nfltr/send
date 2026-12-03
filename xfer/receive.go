@@ -686,7 +686,7 @@ func (r *receiver) open(i int, kept bool) (*os.File, error) {
 // writeChunk writes p at off in entry i's file f. The sessions writing one
 // file take turns on a lock of ours, parked, rather than spinning on its
 // inode's lock in the kernel (a buffered write takes it exclusively: ext4,
-// xfs, tmpfs). BenchmarkStripedWrite (lane SPEED-RECV, nfltr
+// xfs, tmpfs). BenchmarkStripedWrite (nfltr
 // docs/performance-ledger.md): 4 writers, ext4, 1.47 -> 0.58 CPU s per GiB
 // with preallocate. A whole chunk goes through d, bypassing the page
 // cache, where the file system takes direct writes (direct; Linux).
@@ -754,8 +754,7 @@ func (r *receiver) wroteChunk(i int, c int64, f *os.File) error {
 
 // trusted reports whether this receive verified on arrival and wrote every
 // chunk of entry i; if so it keeps the file's mtime then for the commit's
-// recheck, and nothing of it is read back (spec Stripe.tla Trusted;
-// nfltr docs/decisions/send-line-rate-2026-11-21.md "Step 6").
+// recheck, and nothing of it is read back (spec Stripe.tla Trusted).
 func (r *receiver) trusted(i int) bool {
 	r.mu.Lock()
 	defer r.mu.Unlock()

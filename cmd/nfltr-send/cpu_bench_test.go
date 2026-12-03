@@ -46,7 +46,7 @@ func BenchmarkDirectCPU(b *testing.B) { benchCPU(b, nfnet.DirectOn) }
 
 // BenchmarkRelayedCPU: BenchmarkDirectCPU through the relay (the sender
 // has the relay's key, the receiver direct off): the relayed path's
-// pathswitch session over the agent link (lane RELAYEDREG).
+// pathswitch session over the agent link.
 func BenchmarkRelayedCPU(b *testing.B) { benchCPU(b, nfnet.DirectOff) }
 
 func benchCPU(b *testing.B, mode nfnet.DirectMode) {

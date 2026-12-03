@@ -105,7 +105,7 @@ receivers, two faults: 1250 states.
 | `sweep-deletes-intent` | the stale sweep removes a stage holding its intent (review 2026-11-17) | `Kept` |
 | `no-lock` | receivers open the stage without its lock: one rewrites what another verified and commits (review 2026-11-17 #2, finding A); deadlock checking off (a refusal under it leaves the other receiver stuck, found first otherwise) | `Kept` (and `Intact`) |
 | `trust-moved` | recovery takes any name the stage no longer holds as moved, without comparing it with the manifest (review 2026-11-17 #2, finding B) | `Committed` |
-| `sweep-trust-moved` | the sweep (receiver P) finishes a stale stage with its intent without that comparison: the intent held only the digest (lane SENDTRACE) | `Committed` |
+| `sweep-trust-moved` | the sweep (receiver P) finishes a stale stage with its intent without that comparison: the intent held only the digest | `Committed` |
 
 ### End.tla
 
@@ -151,7 +151,7 @@ processes; see "Traces").
 
 ### Offer.tla
 
-`Offer.tla` models an offer of F files to its one commit (lane SENDMULTI).
+`Offer.tla` models an offer of F files to its one commit.
 Resume.tla is one file, whose `Finish` commits it at its final check; an
 offer commits once, after its last file, so an earlier file can change
 after its check and before that commit: on the sender's disk (`Change`) or,
@@ -183,15 +183,14 @@ files, two faults: 128 states. Not traced (both processes; see "Traces").
 
 | mutant | the failure it plants | caught by |
 |---|---|---|
-| `no-sender-recheck` | the done frame after the per-file checks only (lane SENDTAIL's finding: an earlier file rewritten while a later one was sent was committed as offered) | `Current` |
+| `no-sender-recheck` | the done frame after the per-file checks only (an earlier file rewritten while a later one was sent was committed as offered) | `Current` |
 | `no-receiver-recheck` | the commit after the per-file verifies only (a staged file written after its verify, while later files were received) | `Safe` |
 
 ### Stripe.tla
 
 `Stripe.tla` models one file of a transfer striped across up to K
-sessions at once, each on a QUIC connection of its own (lane SPEED, the
-design in nfltr `docs/decisions/send-line-rate-2026-11-21.md`; the code,
-protocol version 5, lane SPEED-MULTI: `xfer/stripe.go`). The receiver holds the chunks
+sessions at once, each on a QUIC connection of its own (the code,
+protocol version 5: `xfer/stripe.go`). The receiver holds the chunks
 still to fetch (`pool`); a session opens with a want naming a set of them,
 taken out of the pool at once (`Open`); the first session's tree frames
 give it the file's tree (`Tree`). The sender sends the set's chunks in
@@ -208,8 +207,7 @@ its session as Resume.tla's `Bad`. The receiver crashes (`Crash`): its
 sessions end, its memory goes, its disk loses any chunk since the last
 sync; the next receive verifies the disk (`Restart`, Resume.tla `Open`).
 The final check commits once the pool is empty and no session is open
-(`Finish`; lane SPEED-RECV, nfltr `docs/decisions/send-line-rate-2026-11-21.md`
-"Step 6"): a file whose every chunk this receive verified on arrival and
+(`Finish`): a file whose every chunk this receive verified on arrival and
 wrote (`fresh`) is trusted, nothing read back; any other is verified on
 disk (Resume.tla `Finish`). Then the recheck refuses a file another program
 wrote once it was complete (`Touch`: its mtime, `touched`; Offer.tla
@@ -249,7 +247,7 @@ way. C = 3 chunks, K = 2 sessions, W = 2, two faults: 27199 states (6 s).
 | `no-recheck` | a chunk verified, then overwritten by another program: the file's mtime not compared before the commit | `Safe` |
 | `fresh-across-runs` | a missing chunk: the fresh set kept over a crash (a progress record) and its chunks not fetched again | `Right` |
 
-Trace recorder (lane SPEED-MULTI): `xfer/trace_on.go` writes,
+Trace recorder: `xfer/trace_on.go` writes,
 per non-empty file of a stage's generation, `<stage>-s<entry>.ndjson`:
 `Start` (a receive's pool there: the chunks that do not verify on disk),
 `Open` (session `k`'s set), `Send` and `Bad` (`Read` of a chunk written,

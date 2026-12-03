@@ -12,8 +12,7 @@
 # (the old receiver's protocol error); with a sender with no account the
 # direct path does not form (quiclink v0.8.0 refuses a QUIC peer without
 # ACK Frequency), so the receiver exits 12 (direct_required) both ways;
-# against v0.1.12 or earlier (direct paths sealed twice, hint d1; nfltr
-# docs/decisions/direct-once-2026-11-22.md) this receiver exits 12 at once
+# against v0.1.12 or earlier (direct paths sealed twice, hint d1) this receiver exits 12 at once
 # and an older receiver 6 (its reset, naming the sender's reason: no
 # direct path formed and no account); against v0.2.0 or later the sender
 # with no account completes direct (exit 0) both ways. A release before

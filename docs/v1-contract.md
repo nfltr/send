@@ -160,8 +160,7 @@ ends work together, and a version 5 receiver offered more refuses it,
 before it writes anything, with an answer telling it to update
 (`TestOldEndsAreToldToUpdate`). A want may carry `held`, the file bytes the receiver's stage held at
 the receive's start, read by the sender for its progress line only; an
-end that sends or reads none speaks version 5 all the same. Version 5 was a hard cut before 1.0 (nfltr
-`docs/decisions/send-line-rate-2026-11-21.md`): a receiver refuses a
+end that sends or reads none speaks version 5 all the same. Version 5 was a hard cut before 1.0: a receiver refuses a
 manifest below 5 with an answer naming both versions (exit 4, refused),
 and a sender answers a want outside 5 to its own the same way, so a v0.1
 receiver (version 4) ends at once with a protocol error (exit 6), never
@@ -170,7 +169,7 @@ without ACK Frequency, so between v0.1.12 and an earlier end no direct
 path forms: with a sender with no account the receiver exits 12
 (`direct_required`). The release after v0.1.12 is a hard cut of the
 direct path too (its relay client seals each byte once there, sender
-hint `d2`; nfltr `docs/decisions/direct-once-2026-11-22.md`): against
+hint `d2`): against
 v0.1.12 or earlier, with a sender with no account, a newer receiver exits
 12 at once and an older one 6 (its reset, naming the sender's reason).
 v0.2.0 is a hard cut at the relay (relay client generation 4: the agent
@@ -206,6 +205,6 @@ darwin and windows on amd64 and arm64, `SHA256SUMS`, and
 
 The module's Go API is package `xfer` (and `xfer/verified`): the
 transfer engine over any `io.ReadWriter` session, so another client
-(nfltr's `cat cp` and `cat serve --recv`, lane CATPARITY) runs the same
+(nfltr's `cat cp` and `cat serve --recv`) runs the same
 engine instead of a second one. Until v1.0.0 its exported names may
 change in a minor release; the wire protocol above may not.

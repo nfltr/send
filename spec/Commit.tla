@@ -143,7 +143,7 @@ Begin(p) ==
 \* longer holds is taken as moved already only when the directory's has
 \* the manifest's content (mutant trust-moved: any name taken as moved;
 \* sweep-trust-moved: so does the sweep, here receiver P, that finishes a
-\* stale stage holding its intent, as before 2026-11-17's lane SENDTRACE).
+\* stale stage holding its intent, as before 2026-11-17).
 \* The rename does not replace: a name that appeared since the check
 \* fails it, and the commit stops with the stage and its intent kept
 \* (mutant replace: a rename that replaces).

@@ -1,6 +1,6 @@
 # The manifest: no limit on the files (protocol version 6)
 
-Lane CATBIG, 2026-11-30.
+2026-11-30.
 
 ## The problem
 

@@ -3,7 +3,7 @@
 \* SPDX-License-Identifier: Apache-2.0
 \*
 \* An offer of F files, one session after another, to its one commit
-\* (spec/README.md "Offer.tla"; lane SENDMULTI). Resume.tla is one file: its
+\* (spec/README.md "Offer.tla"). Resume.tla is one file: its
 \* Finish commits the file at its final check. An offer commits once, after
 \* its last file: an earlier file can change after its check and before
 \* that commit, on the sender's disk (Change) or in the receiver's stage

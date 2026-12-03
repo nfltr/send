@@ -324,8 +324,7 @@ func TestKeptChunkThatRotsIsCaught(t *testing.T) {
 }
 
 // A file this receive verified and wrote whole is not read back before the
-// commit (spec Stripe.tla Trusted; nfltr
-// docs/decisions/send-line-rate-2026-11-21.md "Step 6"); another program's
+// commit (spec Stripe.tla Trusted); another program's
 // write once it is complete changes its mtime and refuses the commit, the
 // stage kept, and the next session sends what no longer verifies (spec
 // Stripe.tla Touch, mutant no-recheck).
@@ -931,7 +930,7 @@ func TestLinkRenameRefusesDirectories(t *testing.T) {
 // The sweep that finishes a stale stage holding its intent compares an
 // entry the stopped commit moved with the manifest, as recovery does: one
 // replaced by someone else refuses the finish, and the stage stays with
-// what it still holds (lane SENDTRACE; spec Commit.tla Rename, mutant
+// what it still holds (spec Commit.tla Rename, mutant
 // sweep-trust-moved).
 func TestSweepRefusesAReplacedEntry(t *testing.T) {
 	dst := t.TempDir()
@@ -1107,7 +1106,7 @@ func (c *answerCut) Write(p []byte) (int, error) {
 	return c.Conn.Write(p)
 }
 
-// TestCommitStandsWhenTheAnswerDoesNotGo (lane SENDFIX, docs/reliability.md
+// TestCommitStandsWhenTheAnswerDoesNotGo (docs/reliability.md
 // "Open defects" 2; spec End.tla ExitRight, mutant exit-on-answer): a
 // receive that committed returns its answer and no error when the session
 // was cut before the answer went. It returned the write's error, so the
@@ -1209,8 +1208,7 @@ func twoFiles(t *testing.T, n int) (base string, s *Source) {
 
 // An earlier file written on the sender's disk after its own check, while
 // a later file is sent, is refused before the done frame (ErrChanged):
-// nothing is committed (spec Offer.tla Done, mutant no-sender-recheck;
-// lane SENDTAIL's finding).
+// nothing is committed (spec Offer.tla Done, mutant no-sender-recheck).
 func TestSenderRefusesAnEarlierFileChangedBeforeTheCommit(t *testing.T) {
 	base, s := twoFiles(t, 1<<20)
 	a := filepath.Join(base, "a.bin")

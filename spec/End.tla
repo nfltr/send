@@ -17,7 +17,7 @@
 \* takes that end, end to end, as the sender's word. A receiver that
 \* committed and whose session was cut before that end (its answer may
 \* not have reached the sender) dials the address again and answers the
-\* manifest at once (Retell, lane SENDONCE), up to MaxTries dials; a dial
+\* manifest at once (Retell), up to MaxTries dials; a dial
 \* while the sender no longer serves fails. The sender's own frames
 \* before the answer are Resume's.
 
@@ -87,7 +87,7 @@ Close ==
     /\ UNCHANGED <<committed, sx, cut, cuts, tries, ended, lost>>
 
 \* Exit: the sender's clean end came: ok, it committed. Mutant
-\* "close-confirms" (lane SENDONCE's first fix, caught by its soak): the
+\* "close-confirms" (the first fix, caught by the soak): the
 \* receiver takes its own close's clean return as the sender's word.
 Exit ==
     /\ rx = "closed" /\ ~cut /\ (ended \/ Mutant = "close-confirms")
@@ -109,7 +109,7 @@ Cut ==
 \* sender again (Retell; its files are in place); one that did not exits
 \* failed (the next receive resumes). Mutant "exit-on-answer" (defect 2):
 \* a committed one exits failed because its answer did not go. Mutant
-\* "no-retell" (lane SENDONCE: 4 of 20 relayed link drops longer than the
+\* "no-retell" (4 of 20 relayed link drops longer than the
 \* session's liveness): it exits ok at once, and a sender that had not read
 \* its answer serves on.
 Fail ==
@@ -175,7 +175,7 @@ Told == \A i \in 1..Len(wire) : wire[i] = "reset" => cuts > 0
 Confirmed == sx = "done" => committed
 
 \* Retold: with more dials than cuts, a receiver exits ok only once the
-\* sender read an answer (lane SENDONCE: the sender serving on after a
+\* sender read an answer (the sender serving on after a
 \* cut that lost the answer).
 Retold == rx = "ok" => sx = "done"
 

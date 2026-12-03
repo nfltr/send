@@ -30,7 +30,7 @@ func manyFiles(t *testing.T, n, dirLen int) string {
 
 // An offer whose manifest is larger than a control frame (16 MiB: about
 // 95,000 files at 30-character paths) lands whole: the manifest goes in
-// as many frames as it takes (docs/manifest.md; lane CATBIG).
+// as many frames as it takes (docs/manifest.md).
 func TestOfferLargerThanAFrameLands(t *testing.T) {
 	if testing.Short() {
 		t.Skip("50,000 files")

@@ -26,7 +26,7 @@ func (x *readsInto) Read(p []byte) (int, error) {
 
 // TestConnReadsPayloadInPlace: a data frame's payload is read from the
 // session straight into the caller's buffer (no copy through a read
-// buffer first; lane RECVCPU), and the frames around it still read whole.
+// buffer first), and the frames around it still read whole.
 func TestConnReadsPayloadInPlace(t *testing.T) {
 	var wire bytes.Buffer
 	w := newConn(&wire)

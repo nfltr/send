@@ -679,8 +679,7 @@ func receiveOnce(ctx context.Context, ds *dialers, t nfnet.Target, mode nfnet.Di
 
 // dialers are the receive's Dialers, one per session at once: each its
 // own direct connection (its socket, its punch), so each session's
-// packets are a core's at both ends (nfltr
-// docs/decisions/send-line-rate-2026-11-21.md "Step 3"). ponytail: a
+// packets are a core's at both ends. ponytail: a
 // socket and a punch per session; quiclink's connections per peer on one
 // socket replace them once the direct path's tokens bind per connection.
 type dialers struct {

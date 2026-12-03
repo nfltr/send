@@ -189,7 +189,7 @@ func TestAddressNamesTheRelayWithoutPort443(t *testing.T) {
 
 // A renewal reaches a relay whose self-signed certificate is pinned
 // (--cert-sha256, else $NFLTR_RELAY_CERT_SHA256, else the saved relay's),
-// as the sessions do; without the pin it is refused (lane PINENROL:
+// as the sessions do; without the pin it is refused (
 // renewals used Go's default transport, which trusts no pin).
 func TestMachineRenewalHonoursThePin(t *testing.T) {
 	skipKeyFileOnWindows(t)

@@ -12,7 +12,7 @@ import (
 
 // TestWriteChunkDirect: on a file system that takes O_DIRECT, a whole
 // chunk is written directly and a file's short last chunk through the
-// page cache, and the file reads back as written (lane RECVCPU). The
+// page cache, and the file reads back as written. The
 // receive's other tests cover the same writes end to end.
 func TestWriteChunkDirect(t *testing.T) {
 	dir := t.TempDir()
