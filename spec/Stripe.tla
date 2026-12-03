@@ -3,8 +3,7 @@
 \* SPDX-License-Identifier: Apache-2.0
 \*
 \* One file of a transfer striped across up to K sessions at once, each on
-\* a QUIC connection of its own (lane SPEED, nfltr
-\* docs/decisions/send-line-rate-2026-11-21.md; spec/README.md "Stripe").
+\* a QUIC connection of its own (spec/README.md "Stripe").
 \* The receiver holds the chunks still to fetch (pool). A session opens
 \* with a want naming a set of chunks taken out of the pool (the receiver's
 \* "have" is the complement, as a v4 want already says); the sender sends
@@ -22,8 +21,7 @@
 \* its memory is gone, its disk loses any chunk written since the last
 \* sync; on restart it verifies the disk (Resume.tla Open) and the pool is
 \* every chunk that does not verify. Once the pool is empty and no session
-\* is open, the final check commits (lane SPEED-RECV, nfltr
-\* docs/decisions/send-line-rate-2026-11-21.md "Step 6"): when this run
+\* is open, the final check commits: when this run
 \* verified on arrival and wrote every chunk itself (fresh) it trusts them,
 \* reading nothing back; else it verifies the file on disk (Resume.tla
 \* Finish). What else writes the disk: Rot, a chunk this run did not write

@@ -171,7 +171,7 @@ type Answer struct {
 
 // conn frames one session. It reads unbuffered: a data frame's payload is
 // read from rw straight into its chunk's buffer, not copied through a
-// bufio.Reader first (lane RECVCPU; TestConnReadsPayloadInPlace).
+// bufio.Reader first (TestConnReadsPayloadInPlace).
 type conn struct {
 	r io.Reader
 	w *bufio.Writer

@@ -1,5 +1,5 @@
 # semgrep baseline (scripts/sast-baseline.py): accepted or false-positive
-# findings, triaged by rule (lane SHIFTLEFT, 2026-11-28):
+# findings, triaged by rule (2026-11-28):
 #   use-filepath-join: names inside the receive's os.Root, slash-separated
 #     as the protocol sends them; path.Join keeps them so, the Root confines them.
 #   use-of-unsafe-block: the direct I/O buffer's alignment check (its #nosec

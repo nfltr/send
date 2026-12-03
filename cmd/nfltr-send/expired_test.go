@@ -114,7 +114,7 @@ func TestExpiredCertificateWhileTheRelayRefusesOrIsDown(t *testing.T) {
 }
 
 // The relay refusing this machine is not a relay to name with --relay: the
-// hint says only to enrol again (lane CERTGAPS, from CERTPROOF2: it said
+// hint says only to enrol again (it said
 // "--relay names another" before the refusal).
 func TestRefusedMachineIsNotAnotherRelay(t *testing.T) {
 	auth := &nfnet.Error{Code: nfnet.CodeAuth, Message: "refused"}
@@ -128,7 +128,7 @@ func TestRefusedMachineIsNotAnotherRelay(t *testing.T) {
 
 // The renewal trusts the relay's pinned certificate ($NFLTR_RELAY_CERT_SHA256)
 // as the sessions do: a relay of one's own with a self-signed certificate
-// (lane CERTGAPS: Go's default transport refused it).
+// (Go's default transport refused it).
 func TestExpiredCertificateRenewsAtThePinnedRelay(t *testing.T) {
 	var status atomic.Int32
 	status.Store(http.StatusOK)

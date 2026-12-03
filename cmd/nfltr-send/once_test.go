@@ -38,7 +38,7 @@ func TestMain(m *testing.M) {
 	os.Exit(m.Run())
 }
 
-// TestOnceExitsAfterTheReceiversEnd (lane SENDBEST, box netem lab,
+// TestOnceExitsAfterTheReceiversEnd (box netem lab,
 // 100 Mbit/s, 159 ms: 2 of 25 runs took 78 s instead of 48): a --once
 // sender's process exits only after its session ended both ways. It
 // returned as soon as its listener started closing, before its session's
@@ -73,7 +73,7 @@ func TestOnceExitsAfterTheReceiversEnd(t *testing.T) {
 	}
 }
 
-// TestOnceRelayedSenderReadsTheAnswer (lane SENDFIX, docs/reliability.md
+// TestOnceRelayedSenderReadsTheAnswer (docs/reliability.md
 // "Defects found and fixed" 1: 74 of 130 relayed runs; spec End.tla Told,
 // mutant close-cuts): a --once sender reads the receiver's answer on the
 // relayed path and exits. The receiver's close cut its nf1 data
@@ -190,7 +190,7 @@ func (s *silencer) silence() {
 	}
 }
 
-// TestOnceSenderToldAfterACutAnswer (lane SENDONCE, docs/reliability.md
+// TestOnceSenderToldAfterACutAnswer (docs/reliability.md
 // "Defects found and fixed" 3: 4 of 20 relayed link drops in SENDFIX's
 // soak; spec End.tla Retold, mutant no-retell): the relayed session is cut
 // after the receiver committed and before its answer went. The receiver

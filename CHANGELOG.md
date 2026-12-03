@@ -30,7 +30,7 @@
   receiver-pulled, BLAKE3-verified, resumable and striped transfer over
   any session (`NewSource`, `ServeWith`, `ReceiveFrom`, `Retell`,
   `Refuse`). nfltr's `cat cp` and `cat serve --recv` run it, so the two
-  carry one engine (nfltr `docs/decisions/cat-parity-2026-11-30.md`).
+  carry one engine.
   The wire protocol is unchanged (version 5).
 - Built with relay/client v0.29.3, relay-core v0.20.7, relay/proto
   v0.23.2 (the versions nfltr selects).
@@ -325,7 +325,7 @@ These change what scripts see; v1.0 keeps them.
   "changed since it was offered"), and the receiver checks every staged
   file again before it commits (one another program wrote after it was
   verified: the commit is refused, the stage kept, and the next session
-  sends what no longer verifies). Model `spec/Offer.tla` (lane SENDMULTI).
+  sends what no longer verifies). Model `spec/Offer.tla`.
 
 ## v0.1.9
 

@@ -45,8 +45,7 @@ spec-traces:
 # the direct path's ceiling at each BENCH_K on this machine, both ends in one process,
 # CPU s per GiB and Mbit/s; the benchmark text and a CPU profile (with the
 # test binary, for pprof) in BENCH_OUT (default $TMPDIR/bench-line: a box
-# TARGET run's out). The local gate of lane SPEED's steps (nfltr
-# docs/decisions/send-line-rate-2026-11-21.md): old and new interleaved.
+# TARGET run's out). The local gate of the line-rate steps: old and new interleaved.
 BENCH_OUT ?= $${TMPDIR:-/tmp}/bench-line
 # BENCH_K: the receive's --connections, one sub-benchmark (k=<n>) each,
 # in turn in each of the 6 runs (interleaved; a CPU profile per run).
@@ -61,15 +60,14 @@ bench-line:
 # make bench-write: BenchmarkStripedWrite (4 writers into one 1 GiB file,
 # as a striped receive writes: each WriteAt at once against the receive's
 # writeChunk and preallocate), 6 runs; CPU s per GiB and MiB/s on this
-# machine's temp file system (lane SPEED-RECV; nfltr
-# docs/decisions/send-line-rate-2026-11-21.md "Step 6").
+# machine's temp file system.
 bench-write:
 	go test -run '^$$' -bench BenchmarkStripedWrite -benchtime 1x -count 6 ./xfer/
 
 # make bench-ab AB='base= ps=github.com/nfltr/link/pathswitch@v0.1.4': the
 # CPU benchmarks (direct and relayed) of builds differing only in their
 # dependencies, interleaved (bench/cpu/ab.sh; BENCH, RUNS, MB; out in
-# BENCH_OUT). Which dependency bump moved a figure (lane RELAYEDREG: the
+# BENCH_OUT). Which dependency bump moved a figure (the
 # SPEED-IO bisect ran AB='base= ps=github.com/nfltr/link/pathswitch@v0.1.4
 # fork=github.com/nfltr/quic-go@v0.63.1-nfltr.5
 # both=github.com/nfltr/link/peerlink/quiclink@v0.7.3'). A box TARGET run

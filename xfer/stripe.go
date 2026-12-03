@@ -27,8 +27,7 @@ type Session interface {
 }
 
 // Opener opens one more session of the transfer: its own connection, for
-// a core of its own at both ends (nfltr docs/decisions/send-line-rate-2026-11-21.md
-// "Step 3").
+// a core of its own at both ends.
 type Opener func(ctx context.Context) (Session, error)
 
 // Receiving is a receive's settings.
@@ -382,7 +381,7 @@ func (r *receiver) final(s *sess, end func(Session) error) (Answer, error) {
 		}
 		var err error
 		// A file received whole is not read back: about 1 CPU s per GiB
-		// (nfltr docs/performance-ledger.md, lane SPEED-RECV; guard
+		// (nfltr docs/performance-ledger.md; guard
 		// TestFreshFileIsTrustedAndATouchAfterItRefuses).
 		if !r.trusted(i) {
 			err = r.verify(i, verified.Tree{Root: root(e), Size: e.Size, Outboard: r.tree(i)})

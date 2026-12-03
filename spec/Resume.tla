@@ -119,9 +119,7 @@ Bad ==
     /\ UNCHANGED <<offer, src, part, need, committed, faults, resumed, fresh>>
 
 \* Finish: every asked chunk arrived. A file whose every chunk this session
-\* verified on arrival and wrote is committed as it is, nothing read back
-\* (lane SPEED-RECV, nfltr docs/decisions/send-line-rate-2026-11-21.md
-\* "Step 6"); else the whole file on the receiver's disk is verified,
+\* verified on arrival and wrote is committed as it is, nothing read back; else the whole file on the receiver's disk is verified,
 \* committed when every chunk verifies (mutant "no-final-check":
 \* unchecked), else kept for the next session to verify again.
 Finish ==

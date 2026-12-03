@@ -4,7 +4,7 @@
 #
 # ab.sh <name>=[module@version,...] ...: cmd/nfltr-send's CPU benchmarks for
 # builds that differ only in their dependencies, interleaved on this machine
-# (lane RELAYEDREG: which dependency bump moved a figure). Each variant is
+# (which dependency bump moved a figure). Each variant is
 # this checkout with `go get` of its modules (none: as checked in):
 #   bash bench/cpu/ab.sh base= ps=github.com/nfltr/link/pathswitch@v0.1.4
 # BENCH (default 'BenchmarkDirectCPU|BenchmarkRelayedCPU'), RUNS (default 6)

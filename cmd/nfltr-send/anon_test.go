@@ -22,8 +22,8 @@ import (
 )
 
 // anonRelay is a relay core taking nf1 addresses (host relay.test), and
-// addresses served with no account when anon (nf1.anon.enabled), as nfltr
-// docs/decisions/nf1-anon-2026-11-16.md describes; relay-core's own
+// addresses served with no account when anon (nf1.anon.enabled), as
+// relay-core's own
 // relaycoretest tests set the same keys.
 func anonRelay(t testing.TB, anon bool) *relaycoretest.Relay {
 	set := map[string]any{"nf1.enabled": true, "nf1.hosts": []string{"relay.test"}, "nf1.anon.enabled": anon}

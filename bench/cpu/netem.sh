@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # netem.sh <old.test> <new.test>: both ends' CPU per GiB of two builds,
-# interleaved, on one long lossy path (lane SENDCPU). Each argument is
+# interleaved, on one long lossy path. Each argument is
 # cmd/nfltr-send's test binary for linux at the build's commit:
 #   GOOS=linux CGO_ENABLED=0 go test -c -o new.test ./cmd/nfltr-send
 # (a commit before the benchmark: copy cpu_bench_test.go and anon_test.go in first).
@@ -18,9 +18,9 @@
 # them netem delays (and with JITTER reorders) whole GSO batches, not
 # packets, as a WAN path does; RATE (a netem rate: 150mbit) paces the
 # path below what the process moves, so packets arrive spaced, not in
-# backlogged batches whose ACKs quic-go coalesces (lane SPEED-ACK). Each run also prints the
+# backlogged batches whose ACKs quic-go coalesces. Each run also prints the
 # UDP datagrams sent per GiB (both ends, data and
-# ACKs: /proc/net/snmp OutDatagrams) as BenchmarkDirectUDP (lane SPEED-ACK).
+# ACKs: /proc/net/snmp OutDatagrams) as BenchmarkDirectUDP.
 # PROF=<dir> writes a CPU profile per run there. Both ends run in one
 # process, so the ratio between builds is what this shows, not a cloud
 # machine's absolute figure.

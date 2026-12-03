@@ -445,8 +445,8 @@ resumed files' BLAKE3 equals the sent file's.
   CPU: the sender used 277-282 CPU s per 10 GiB and 2,631 for 100 GiB
   (about one of its 4 vCPUs), the receiver 160-163 and 1,485. A
   pre-release build of the same code used 96-108 and 121-123 on the
-  earlier machines (lane REORDER): interleaved behind netem the two use the
-  same CPU per GiB (`bench/cpu/netem.sh`, lane SENDCPU). Here the
+  earlier machines: interleaved behind netem the two use the
+  same CPU per GiB (`bench/cpu/netem.sh`). Here the
   receiver sent 1.8 times the ACKs (3.3-3.5 M per 10 GiB: a packet the
   last ACK reported missing is acknowledged at once, so the count follows
   the path's reordering), which accounts for the receiver's difference,

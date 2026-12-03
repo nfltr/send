@@ -254,7 +254,7 @@ func TestStripedReceiveResumesAfterAStop(t *testing.T) {
 		t.Fatalf("resumed receive %+v, %v", a, err)
 	}
 	// Start: the offer's bytes and those verified on the stage, the rest
-	// what this receive wrote (cmd's progress line, lane SENDUX)
+	// what this receive wrote (cmd's progress line)
 	if total != 30*maxData+5 || held == 0 || held != total-y.total() || held+wrote != total {
 		t.Fatalf("Start(%d, %d), %d written, %d sent: want the offer's bytes and what the stage held", total, held, wrote, y.total())
 	}

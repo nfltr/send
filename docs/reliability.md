@@ -122,7 +122,7 @@ model [`spec/End.tla`](../spec/README.md), a mutant for each).
    `TestCommitStandsWhenTheAnswerDoesNotGo`; model `ExitRight`, mutant
    `exit-on-answer`.
 3. **A `--once` sender served on after a link drop at the commit** (4 of
-   20 relayed link drops in the soak below, lane SENDONCE). A drop longer
+   20 relayed link drops in the soak below). A drop longer
    than the session's liveness, right after the receiver committed, made
    the relay reset the session before the receiver's answer reached the
    sender; the receiver exited 0 with every file, and the sender, never
@@ -185,7 +185,7 @@ receiver was killed takes more than 10 s to exit, its listener's close
 waiting for that dead receiver's direct session (relay client
 `nfnet.Listener.Close`, `agent.directServer.stop`).
 
-Lane SENDCUT found the cause (not a v0.23.6 regression: send v0.1.4 with
+The cause (not a v0.23.6 regression: send v0.1.4 with
 client v0.23.5 fails the same cells 9 of 9; the matrix's sender bound went
 from 30 s to 10 s in `05d28f5`, the baseline ran with 30 s). The sender
 exited 21 s after its transfer: the listener's close reset the dead
@@ -234,7 +234,7 @@ nfltr-pipe has the same end, without a protocol of its own to tell the
 other side again: relayed, an end could exit 0 while its peer, whose link
 dropped after the relay took the last bytes, exits 6 with a prefix
 (nfltr-pipe `docs/reliability.md` defect 4). Fixed in link v0.12.19,
-relay client v0.23.9 and relay-core v0.16.8 (lane RELAYCLOSE): a relayed
+relay client v0.23.9 and relay-core v0.16.8: a relayed
 Close waits for the far end, as a direct one does. nfltr-send does not
 rely on its Close for this: the receiver waits for the sender's own
 clean end.

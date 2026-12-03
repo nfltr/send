@@ -17,8 +17,7 @@ const dioAlign = 4096
 // direct is a received file opened a second time for writes that bypass
 // the page cache (O_DIRECT): the device reads a verified chunk straight
 // from its buffer, with no copy into the page cache, no page zeroing and
-// no writeback later. The receiver's CPU per GiB written (lane RECVCPU,
-// fio on GCP local NVMe, 256 KiB writes): 0.67 -> 0.08 CPU-s.
+// no writeback later. The receiver's CPU per GiB written (fio on GCP local NVMe, 256 KiB writes): 0.67 -> 0.08 CPU-s.
 // syncStage's syncfs still makes the files durable before the commit.
 type direct struct{ f *os.File }
 
