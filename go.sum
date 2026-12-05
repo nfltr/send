@@ -174,10 +174,10 @@ github.com/nfltr/link/peerlink/quiclink v0.10.5 h1:kX6SAOOiNIwlk3iAVSVFSXhwZ5+RH
 github.com/nfltr/link/peerlink/quiclink v0.10.5/go.mod h1:dzI0ebDojb1qJ4GRoAmJZcM3QkbOgZ85ghYVez6AXQI=
 github.com/nfltr/quic-go v0.63.1-nfltr.11 h1:ODa52zros4c+8jP1Dvo55lii78lspVV2XUaoEyQMK7E=
 github.com/nfltr/quic-go v0.63.1-nfltr.11/go.mod h1:aCcZDnvYqlhb79qzzyvg5+pkAVu3JCsGDEKOoYKqnTk=
-github.com/nfltr/relay-core v0.20.19 h1:AE/QoGO8fUOkx8Ma4O50C6HFao/STXLlTcO8UzxKAzo=
-github.com/nfltr/relay-core v0.20.19/go.mod h1:vZPUVSIkBCEjPJQdxwByo9o1VGTClrZtZvDv7f25YxQ=
-github.com/nfltr/relay/client v0.33.2 h1:7NwIiwGPyxLKpoTt7f+BWViTbkiYcwPlCuNpxrb1DuI=
-github.com/nfltr/relay/client v0.33.2/go.mod h1:Xd7g8GhXfI2jk7oqObiqYQoxbK+CRGCkFeOB9ZW+aPg=
+github.com/nfltr/relay-core v0.20.20 h1:+AQ00nP1d0I3cJGXmMfFosxLB5IY+ESPdz/n8pltTMI=
+github.com/nfltr/relay-core v0.20.20/go.mod h1:EEb/ZPBnmR9lxKZ7JhGpPbXGZqHhLkl8Gmz+A9I5nPs=
+github.com/nfltr/relay/client v0.34.0 h1:4sk+Tp55SHHUK0Bz8bRo09GrMnQJjcR7JBxqqZDzILE=
+github.com/nfltr/relay/client v0.34.0/go.mod h1:Xd7g8GhXfI2jk7oqObiqYQoxbK+CRGCkFeOB9ZW+aPg=
 github.com/nfltr/relay/proto v0.23.7 h1:nWvzG7yRlZhM4jtOg1F9a7JQxEmNgl8jVHwN5YnO8lE=
 github.com/nfltr/relay/proto v0.23.7/go.mod h1:OuImgCOUpm49BG9cPiM17IZqB+B7PiEo5tZF4YxEkJg=
 github.com/opentracing/opentracing-go v1.1.0/go.mod h1:UkNAQd3GIcIGf0SeVgPpRdFStlNbqXla1AfSYxPUl2o=
